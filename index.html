@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enrollment System</title>
+
+<style>
+/* Basic Reset */
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,Arial}
+
+/* Layout */
+body{display:flex;background:#b9b9b9;color:#fff;height:100vh;overflow:hidden}
+.sidebar{width:260px;background:#121212;padding:20px;border-right:1px solid #000;height:100vh;overflow-y:auto}
+.sidebar h2{text-align:center;margin-bottom:20px}
+.sidebar button{width:100%;padding:12px;background:transparent;color:#fff;border:none;text-align:left;margin-bottom:8px;border-radius:6px;cursor:pointer;transition:.2s}
+.sidebar button:hover{background:#fff;color:#000}
+
+.main{flex:1;padding:20px;overflow-y:auto;height:100vh}
+
+/* Sections */
+.section{display:none;background:#000;padding:20px;border-radius:10px;margin-bottom:20px}
+
+/* Forms */
+.form-group{margin-bottom:12px}
+label{display:block;margin-bottom:5px;font-size:14px}
+input,select{width:100%;padding:10px;border-radius:6px;border:1px solid #ccc;color:#000}
+.submit-btn{padding:10px 20px;border:none;border-radius:6px;background:#808c8d;color:#000;cursor:pointer}
+.submit-btn:hover{background:#fff}
+
+/* Tables */
+.table{width:100%;border-collapse:collapse;margin-top:15px}
+.table th,.table td{border:1px solid #333;padding:10px;text-align:left}
+.table th{background:#222}
+
+/* Dashboard Cards */
+.card-row{display:flex;gap:15px;margin-bottom:20px}
+.card{flex:1;padding:20px;background:#141414;border-radius:10px;text-align:center;border:1px solid #fff}
+
+/* Modal */
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center}
+.modal .panel{background:#fff;color:#000;padding:20px;border-radius:10px;width:500px;max-width:95%}
+.close-btn{float:right;background:#eee;border:none;padding:5px;border-radius:5px;cursor:pointer}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Enrollment System</h2>
+    <h2>Tech University</h2>
+
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('register')">Register Student</button>
+    <button onclick="showSection('students_list')">Students List</button>
+
+    <button onclick="showSection('enroll')">Enroll Student</button>
+    <button onclick="showSection('enroll_list')">Enrollment List</button>
+
+    <button onclick="showSection('payment')">Payments</button>
+    <button onclick="showSection('payments_list')">Payments List</button>
+
+    <button onclick="showSection('grade')">Grades</button>
+    <button onclick="showSection('grades_list')">Grades List</button>
+
+    <button onclick="showSection('schedule')">Schedule</button>
+    <button onclick="showSection('schedule_list')">Schedule List</button>
+
+    <button onclick="showSection('subjects')">Subjects</button>
+    <button onclick="showSection('courses')">Courses</button>
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section">
+    <h1>Dashboard</h1>
+    <div class="card-row">
+        <div class="card"><h3 id="count_students">0</h3><p>Students</p></div>
+        <div class="card"><h3 id="count_subjects">0</h3><p>Subjects</p></div>
+        <div class="card"><h3 id="count_payments">0</h3><p>Payments</p></div>
+    </div>
+</div>
+
+<!-- REGISTER STUDENT -->
+<div id="register" class="section">
+    <h1>Register Student</h1>
+    <div class="form-group"><label>First Name</label><input id="firstname"></div>
+    <div class="form-group"><label>Middle Name</label><input id="middlename"></div>
+    <div class="form-group"><label>Surname</label><input id="surname"></div>
+    <div class="form-group"><label>Gender</label>
+        <select id="gender"><option>Male</option><option>Female</option></select>
+    </div>
+    <div class="form-group"><label>Birthdate</label><input type="date" id="birthdate"></div>
+    <div class="form-group"><label>Course</label><select id="course_select"></select></div>
+    <div class="form-group"><label>Year Level</label><input id="year_level" type="number" value="1"></div>
+    <div class="form-group"><label>Contact</label><input id="contact"></div>
+    <button id="submitStudent" class="submit-btn">Submit</button>
+</div>
+
+<!-- STUDENTS LIST -->
+<div id="students_list" class="section">
+    <h1>Students List</h1>
+    <table class="table" id="students_table">
+        <thead><tr><th>ID</th><th>Name</th><th>Course</th><th>Year</th><th>Contact</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<!-- ENROLL -->
+<div id="enroll" class="section">
+    <h1>Enroll Student</h1>
+    <div class="form-group"><label>Student ID</label><input id="enroll_student_id" type="number"></div>
+    <div class="form-group"><label>Course</label><select id="enroll_course_select"></select></div>
+    <button id="submitEnroll" class="submit-btn">Enroll</button>
+</div>
+
+<!-- ENROLL LIST -->
+<div id="enroll_list" class="section">
+    <h1>Enrollment List</h1>
+    <table class="table" id="enrollment_table">
+        <thead><tr><th>ID</th><th>Student</th><th>Course</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<!-- PAYMENTS -->
+<div id="payment" class="section">
+    <h1>Add Payment</h1>
+    <div class="form-group"><label>Student ID</label><input id="pay_student_id"></div>
+    <div class="form-group"><label>Amount</label><input id="pay_amount"></div>
+    <div class="form-group"><label>Status</label>
+        <select id="pay_status"><option>Fully Paid</option><option>Pending</option></select>
+    </div>
+    <button id="submitPayment" class="submit-btn">Submit</button>
+</div>
+
+<!-- PAYMENTS LIST -->
+<div id="payments_list" class="section">
+    <h1>Payments List</h1>
+    <table class="table" id="payments_table">
+        <thead><tr><th>ID</th><th>Student</th><th>Amount</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<!-- GRADES -->
+<div id="grade" class="section">
+    <h1>Add Grade</h1>
+    <div class="form-group"><label>Student ID</label><input id="grade_student_id" type="number"></div>
+    <div class="form-group"><label>Subject</label><select id="grade_subject_select"></select></div>
+    <div class="form-group"><label>Final Grade</label><input id="final_grade" type="number"></div>
+    <button id="submitGrade" class="submit-btn">Save</button>
+</div>
+
+<!-- GRADES LIST -->
+<div id="grades_list" class="section">
+    <h1>Grades List</h1>
+    <table class="table" id="grades_table">
+        <thead><tr><th>ID</th><th>Student</th><th>Subject</th><th>Final</th><th>Remarks</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<!-- SCHEDULE -->
+<div id="schedule" class="section">
+    <h1>Add Schedule</h1>
+    <div class="form-group"><label>Subject</label><select id="sched_subject_select"></select></div>
+    <div class="form-group"><label>Day</label>
+        <select id="sched_day"><option>M</option><option>T</option><option>W</option><option>TH</option><option>F</option><option>S</option></select>
+    </div>
+    <div class="form-group"><label>Room</label><input id="sched_room"></div>
+    <div class="form-group"><label>Start Time</label><input type="time" id="sched_start"></div>
+    <div class="form-group"><label>End Time</label><input type="time" id="sched_end"></div>
+    <button id="submitSchedule" class="submit-btn">Add</button>
+</div>
+
+<!-- SCHEDULE LIST -->
+<div id="schedule_list" class="section">
+    <h1>Schedule List</h1>
+    <table class="table" id="schedule_table">
+        <thead><tr><th>ID</th><th>Subject</th><th>Day</th><th>Room</th><th>Time</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<!-- SUBJECTS -->
+<div id="subjects" class="section">
+    <h1>Subjects</h1>
+    <div class="form-group"><label>Subject Name</label><input id="new_subject_name"></div>
+    <div class="form-group"><label>Units</label><input id="new_subject_units" type="number"></div>
+    <button id="addSubject" class="submit-btn">Add Subject</button>
+
+    <table class="table" id="subjects_table" style="margin-top:20px;">
+        <thead><tr><th>ID</th><th>Name</th><th>Units</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<!-- COURSES -->
+<div id="courses" class="section">
+    <h1>Courses</h1>
+    <div class="form-group"><label>Course Name</label><input id="new_course_name"></div>
+    <div class="form-group"><label>Duration</label><input id="new_course_duration"></div>
+    <button id="addCourse" class="submit-btn">Add Course</button>
+
+    <table class="table" id="courses_table" style="margin-top:20px;">
+        <thead><tr><th>ID</th><th>Name</th><th>Duration</th><th>Actions</th></tr></thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="modal">
+    <div class="panel">
+        <button class="close-btn" onclick="closeModal()">X</button>
+        <div id="modal-body"></div>
+    </div>
+</div>
+
+<script>
+const API = "http://localhost/enrollment_backend/backend.php";
+
+/* -------- BASIC SECTION CONTROL -------- */
+function showSection(id){
+    document.querySelectorAll('.section').forEach(s=>s.style.display='none');
+    document.getElementById(id).style.display='block';
+
+    if(id === 'dashboard') loadDashboard();
+    if(id === 'students_list') loadStudents();
+    if(id === 'enroll_list') loadEnrollment();
+    if(id === 'payments_list') loadPayments();
+    if(id === 'grades_list') loadGrades();
+    if(id === 'schedule_list') loadSchedule();
+    if(id === 'subjects') loadSubjects();
+    if(id === 'courses') loadCourses();
+}
+
+function alertJson(d){ alert((d.message || d.error) || JSON.stringify(d)); }
+
+/* ------------------ DASHBOARD ------------------ */
+function loadDashboard(){
+    fetch(API+"?action=dashboard_counts")
+    .then(r=>r.json()).then(d=>{
+        document.getElementById("count_students").innerText = d.students;
+        document.getElementById("count_subjects").innerText = d.subjects;
+        document.getElementById("count_payments").innerText = d.payments;
+    });
+}
+
+/* ========================================================
+   STUDENTS
+======================================================== */
+document.getElementById("submitStudent").onclick = function(){
+    let f = new FormData();
+    f.append("firstname", firstname.value);
+    f.append("middlename", middlename.value);
+    f.append("surname", surname.value);
+    f.append("gender", gender.value);
+    f.append("birthdate", birthdate.value);
+    f.append("course_id", course_select.value);
+    f.append("year_level", year_level.value);
+    f.append("contact", contact.value);
+
+    fetch(API+"?action=add_student",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadStudents();
+        loadDashboard();
+    });
+};
+
+function loadStudents(){
+    fetch(API+"?action=read_students")
+    .then(r=>r.json()).then(list=>{
+        const tb = document.querySelector("#students_table tbody");
+        tb.innerHTML="";
+        list.forEach(s=>{
+            const tr=document.createElement("tr");
+            tr.innerHTML=`
+                <td>${s.student_id}</td>
+                <td>${s.firstname} ${s.middlename} ${s.surname}</td>
+                <td>${s.course_name||""}</td>
+                <td>${s.year_level}</td>
+                <td>${s.contact}</td>
+                <td><button onclick="deleteStudent(${s.student_id})">Delete</button></td>
+            `;
+            tb.appendChild(tr);
+        });
+
+        loadCoursesIntoSelect("course_select");
+        loadCoursesIntoSelect("enroll_course_select");
+    });
+}
+
+function deleteStudent(id){
+    if(!confirm("Delete this student?")) return;
+    let f = new FormData();
+    f.append("student_id", id);
+    fetch(API+"?action=delete_student",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadStudents();
+        loadDashboard();
+    });
+}
+
+/* ========================================================
+   COURSES + SUBJECTS DROPDOWN HELPERS
+======================================================== */
+function loadCoursesIntoSelect(selectId){
+    fetch(API+"?action=read_courses").then(r=>r.json()).then(list=>{
+        const sel=document.getElementById(selectId);
+        sel.innerHTML="";
+        list.forEach(c=>{
+            const opt=document.createElement("option");
+            opt.value=c.course_id; opt.text=c.course_name;
+            sel.appendChild(opt);
+        });
+    });
+}
+
+function loadSubjectsIntoSelect(selectId){
+    fetch(API+"?action=read_subjects").then(r=>r.json()).then(list=>{
+        const sel=document.getElementById(selectId);
+        sel.innerHTML="";
+        list.forEach(s=>{
+            const opt=document.createElement("option");
+            opt.value=s.subject_id; opt.text=s.subject_name;
+            sel.appendChild(opt);
+        });
+    });
+}
+
+/* ========================================================
+   ENROLL
+======================================================== */
+document.getElementById("submitEnroll").onclick = function(){
+    let f=new FormData();
+    f.append("student_id", enroll_student_id.value);
+    f.append("course_id", enroll_course_select.value);
+
+    fetch(API+"?action=enroll_student",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadEnrollment();
+    });
+};
+
+function loadEnrollment(){
+    fetch(API+"?action=read_enrollment")
+    .then(r=>r.json()).then(list=>{
+        const tb=document.querySelector("#enrollment_table tbody");
+        tb.innerHTML="";
+        list.forEach(e=>{
+            const tr=document.createElement("tr");
+            tr.innerHTML=`
+                <td>${e.enroll_id}</td>
+                <td>${e.firstname} ${e.surname}</td>
+                <td>${e.course_name}</td>
+                <td>${e.date_enrolled}</td>
+                <td><button onclick="deleteEnrollment(${e.enroll_id})">Delete</button></td>
+            `;
+            tb.appendChild(tr);
+        });
+    });
+}
+
+function deleteEnrollment(id){
+    if(!confirm("Delete enrollment?")) return;
+    let f=new FormData();
+    f.append("enroll_id",id);
+    fetch(API+"?action=delete_enrollment",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadEnrollment();
+    });
+}
+
+/* ========================================================
+   PAYMENTS
+======================================================== */
+document.getElementById("submitPayment").onclick=function(){
+    let f=new FormData();
+    f.append("student_id",pay_student_id.value);
+    f.append("amount",pay_amount.value);
+    f.append("payment_status",pay_status.value);
+
+    fetch(API+"?action=add_payment",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadPayments();
+        loadDashboard();
+    });
+};
+
+function loadPayments(){
+    fetch(API+"?action=read_payments")
+    .then(r=>r.json()).then(list=>{
+        const tb=document.querySelector("#payments_table tbody");
+        tb.innerHTML="";
+        list.forEach(p=>{
+            const tr=document.createElement("tr");
+            tr.innerHTML=`
+                <td>${p.payment_id}</td>
+                <td>${p.firstname} ${p.surname}</td>
+                <td>${p.amount}</td>
+                <td>${p.date_paid}</td>
+                <td>${p.payment_status}</td>
+                <td><button onclick="deletePayment(${p.payment_id})">Delete</button></td>
+            `;
+            tb.appendChild(tr);
+        });
+    });
+}
+
+function deletePayment(id){
+    if(!confirm("Delete payment?")) return;
+    let f=new FormData();
+    f.append("payment_id",id);
+    fetch(API+"?action=delete_payment",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadPayments();
+        loadDashboard();
+    });
+}
+
+/* ========================================================
+   GRADES
+======================================================== */
+document.getElementById("submitGrade").onclick=function(){
+    let f=new FormData();
+    f.append("student_id",grade_student_id.value);
+    f.append("subject_id",grade_subject_select.value);
+    f.append("final_grade",final_grade.value);
+    f.append("remarks", final_grade.value>=75 ? "Passed" : "Failed");
+
+    fetch(API+"?action=add_grade",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadGrades();
+    });
+};
+
+function loadGrades(){
+    fetch(API+"?action=read_grades")
+    .then(r=>r.json()).then(list=>{
+        const tb=document.querySelector("#grades_table tbody");
+        tb.innerHTML="";
+        list.forEach(g=>{
+            const tr=document.createElement("tr");
+            tr.innerHTML=`
+                <td>${g.grade_id}</td>
+                <td>${g.firstname} ${g.surname}</td>
+                <td>${g.subject_name}</td>
+                <td>${g.final_grade}</td>
+                <td>${g.remarks}</td>
+                <td><button onclick="deleteGrade(${g.grade_id})">Delete</button></td>
+            `;
+            tb.appendChild(tr);
+        });
+    });
+}
+
+function deleteGrade(id){
+    if(!confirm("Delete grade?")) return;
+    let f=new FormData();
+    f.append("grade_id",id);
+    fetch(API+"?action=delete_grade",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadGrades();
+    });
+}
+
+/* ========================================================
+   SCHEDULE
+======================================================== */
+document.getElementById("submitSchedule").onclick=function(){
+    let f=new FormData();
+    f.append("subject_id",sched_subject_select.value);
+    f.append("day",sched_day.value);
+    f.append("room",sched_room.value);
+    f.append("start_time",sched_start.value);
+    f.append("end_time",sched_end.value);
+
+    fetch(API+"?action=add_schedule",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadSchedule();
+    });
+};
+
+function loadSchedule(){
+    fetch(API+"?action=read_schedule")
+    .then(r=>r.json()).then(list=>{
+        const tb=document.querySelector("#schedule_table tbody");
+        tb.innerHTML="";
+        list.forEach(s=>{
+            const tr=document.createElement("tr");
+            tr.innerHTML=`
+                <td>${s.sched_id}</td>
+                <td>${s.subject_name}</td>
+                <td>${s.day}</td>
+                <td>${s.room}</td>
+                <td>${s.start_time} - ${s.end_time}</td>
+                <td><button onclick="deleteSchedule(${s.sched_id})">Delete</button></td>
+            `;
+            tb.appendChild(tr);
+        });
+    });
+}
+
+function deleteSchedule(id){
+    if(!confirm("Delete schedule?")) return;
+    let f=new FormData();
+    f.append("sched_id",id);
+    fetch(API+"?action=delete_schedule",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadSchedule();
+    });
+}
+
+/* ========================================================
+   SUBJECTS
+======================================================== */
+document.getElementById("addSubject").onclick=function(){
+    let f=new FormData();
+    f.append("subject_name", new_subject_name.value);
+    f.append("units", new_subject_units.value);
+
+    fetch(API+"?action=add_subject",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadSubjects();
+        loadSubjectsIntoSelect("grade_subject_select");
+        loadSubjectsIntoSelect("sched_subject_select");
+    });
+};
+
+function loadSubjects(){
+    fetch(API+"?action=read_subjects")
+    .then(r=>r.json()).then(list=>{
+        const tb=document.querySelector("#subjects_table tbody");
+        tb.innerHTML="";
+        list.forEach(s=>{
+            const tr=document.createElement("tr");
+            tr.innerHTML=`
+                <td>${s.subject_id}</td>
+                <td>${s.subject_name}</td>
+                <td>${s.units}</td>
+                <td><button onclick="deleteSubject(${s.subject_id})">Delete</button></td>
+            `;
+            tb.appendChild(tr);
+        });
+        loadSubjectsIntoSelect("grade_subject_select");
+        loadSubjectsIntoSelect("sched_subject_select");
+    });
+}
+
+function deleteSubject(id){
+    if(!confirm("Delete subject?")) return;
+    let f=new FormData();
+    f.append("subject_id",id);
+    fetch(API+"?action=delete_subject",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadSubjects();
+    });
+}
+
+/* ========================================================
+   COURSES
+======================================================== */
+document.getElementById("addCourse").onclick=function(){
+    let f=new FormData();
+    f.append("course_name", new_course_name.value);
+    f.append("duration", new_course_duration.value);
+
+    fetch(API+"?action=add_course",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadCourses();
+        loadCoursesIntoSelect("course_select");
+        loadCoursesIntoSelect("enroll_course_select");
+    });
+};
+
+function loadCourses(){
+    fetch(API+"?action=read_courses")
+    .then(r=>r.json()).then(list=>{
+        const tb=document.querySelector("#courses_table tbody");
+        tb.innerHTML="";
+        list.forEach(c=>{
+            const tr=document.createElement("tr");
+            tr.innerHTML=`
+                <td>${c.course_id}</td>
+                <td>${c.course_name}</td>
+                <td>${c.duration}</td>
+                <td><button onclick="deleteCourse(${c.course_id})">Delete</button></td>
+            `;
+            tb.appendChild(tr);
+        });
+        loadCoursesIntoSelect("course_select");
+        loadCoursesIntoSelect("enroll_course_select");
+    });
+}
+
+function deleteCourse(id){
+    if(!confirm("Delete course?")) return;
+    let f=new FormData();
+    f.append("course_id",id);
+    fetch(API+"?action=delete_course",{method:"POST",body:f})
+    .then(r=>r.json()).then(d=>{
+        alertJson(d);
+        loadCourses();
+    });
+}
+
+/* INITIAL LOAD */
+showSection("dashboard");
+loadCourses();
+loadSubjects();
+loadDashboard();
+</script>
+
+</body>
+</html>
